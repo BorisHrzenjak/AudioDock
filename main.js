@@ -1,0 +1,21 @@
+const {app,BrowserWindow,ipcMain,dialog,shell}=require('electron');
+const path=require('node:path'); const fs=require('node:fs');
+const {Engine}=require('./engine');
+let win,engine,folder,cookiesFile;
+const {validateCookies}=require("./auth");
+app.whenReady().then(()=>{
+ app.setAppUserModelId('com.audiodock.desktop');
+ folder=path.join(app.getPath('music'),'AudioDock');
+ engine=new Engine(path.join(app.getPath('userData'),'history.json'),()=>{if(win&&!win.isDestroyed())win.webContents.send('state',engine.state)});
+ win=new BrowserWindow({width:1280,height:860,minWidth:900,minHeight:650,backgroundColor:'#14151a',title:'AudioDock',icon:path.join(__dirname,'assets','audiodock.ico'),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ win.setMenuBarVisibility(false);win.loadFile('index.html');win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',e=>e.preventDefault());
+ ipcMain.handle('state',()=>({...engine.state,folder}));
+ ipcMain.handle('folder',async()=>{const r=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory']});if(!r.canceled)folder=r.filePaths[0];return folder;});
+ ipcMain.handle('auth-select',async()=>{if(engine.state.busy)return {error:'Wait for the current download to finish.'};const r=await dialog.showOpenDialog(win,{title:'Select YouTube cookies',properties:['openFile'],filters:[{name:'Cookies text file',extensions:['txt']}]});if(r.canceled)return {name:cookiesFile?path.basename(cookiesFile):null};try{cookiesFile=validateCookies(r.filePaths[0]);if(engine.options)engine.options.cookiesFile=cookiesFile;return {name:path.basename(cookiesFile)}}catch{return {error:'Choose a Netscape-format cookies.txt file containing YouTube cookies.'}}});
+ ipcMain.handle('auth-clear',()=>{if(engine.state.busy)return false;cookiesFile=undefined;if(engine.options)engine.options.cookiesFile=undefined;return true});
+ ipcMain.handle('auth-help',()=>shell.openExternal('https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies'));
+ ipcMain.handle('start',async(_,options)=>{try{await engine.start({...options,folder,cookiesFile});return null}catch(e){return e.message}});
+ ipcMain.handle('cancel',()=>engine.cancel());ipcMain.handle('retry',()=>engine.retry());
+ ipcMain.handle('open',async()=>shell.openPath(engine.state.folder||folder));
+});
+app.on('before-quit',()=>engine?.cancel());app.on('window-all-closed',()=>app.quit());

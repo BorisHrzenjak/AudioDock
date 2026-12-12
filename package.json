@@ -1,0 +1,37 @@
+{
+  "name": "audiodock",
+  "version": "1.0.3",
+  "description": "YouTube playlist to local MP3 desktop app",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win portable"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.audiodock.desktop",
+    "productName": "AudioDock",
+    "files": [
+      "main.js",
+      "preload.js",
+      "engine.js",
+      "index.html",
+      "style.css",
+      "renderer.js",
+      "assets/**",
+      "auth.js"
+    ],
+    "win": {
+      "target": "portable",
+      "signExecutable": false,
+      "icon": "assets/audiodock.ico"
+    },
+    "compression": "store"
+  }
+}

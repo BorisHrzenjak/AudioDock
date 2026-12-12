@@ -1,0 +1,2 @@
+const {contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('dock',{selectAuth:()=>ipcRenderer.invoke('auth-select'),clearAuth:()=>ipcRenderer.invoke('auth-clear'),authHelp:()=>ipcRenderer.invoke('auth-help'),state:()=>ipcRenderer.invoke('state'),folder:()=>ipcRenderer.invoke('folder'),start:o=>ipcRenderer.invoke('start',o),cancel:()=>ipcRenderer.invoke('cancel'),retry:()=>ipcRenderer.invoke('retry'),open:()=>ipcRenderer.invoke('open'),onState:fn=>ipcRenderer.on('state',(_,s)=>fn(s))});
