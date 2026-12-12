@@ -1,6 +1,9 @@
 # AudioDock
 Windows desktop app for saving YouTube videos and playlists as ordered MP3 collections.
 
+<img width="1289" height="878" alt="image" src="https://github.com/user-attachments/assets/9eab23dd-40a5-4b04-bb70-c8e5513e4de6" />
+
+
 ## Run
 Install Node.js, yt-dlp and FFmpeg (including ffprobe) on PATH, then:
 
